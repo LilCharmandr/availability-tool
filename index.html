@@ -68,11 +68,11 @@
           <div class="row">
             <label class="field">
               <span>Start time</span>
-              <input id="start-time" type="time" required />
+              <input id="start-time" type="time" step="900" required />
             </label>
             <label class="field">
               <span>End time</span>
-              <input id="end-time" type="time" required />
+              <input id="end-time" type="time" step="900" required />
             </label>
           </div>
           <button class="primary" type="submit">Submit availability</button>
@@ -90,12 +90,20 @@
         </p>
         <div class="row">
           <label class="field">
-            <span>From</span>
+            <span>From date</span>
             <input id="filter-start" type="date" />
           </label>
           <label class="field">
-            <span>To</span>
+            <span>From time</span>
+            <input id="filter-start-time" type="time" step="900" />
+          </label>
+          <label class="field">
+            <span>To date</span>
             <input id="filter-end" type="date" />
+          </label>
+          <label class="field">
+            <span>To time</span>
+            <input id="filter-end-time" type="time" step="900" />
           </label>
           <button id="refresh-view" class="secondary">Refresh</button>
         </div>

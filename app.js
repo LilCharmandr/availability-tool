@@ -28,6 +28,8 @@ const submitStatus = document.getElementById("submit-status");
 const viewCode = document.getElementById("view-code");
 const filterStart = document.getElementById("filter-start");
 const filterEnd = document.getElementById("filter-end");
+const filterStartTime = document.getElementById("filter-start-time");
+const filterEndTime = document.getElementById("filter-end-time");
 const refreshView = document.getElementById("refresh-view");
 const availabilityList = document.getElementById("availability-list");
 const viewStatus = document.getElementById("view-status");
@@ -62,6 +64,13 @@ const parseHash = () => {
   const [path, query = ""] = window.location.hash.replace("#/", "").split("?");
   const params = new URLSearchParams(query);
   return { path: path || "home", code: params.get("code") || "" };
+};
+
+const isQuarterHour = (timeValue) => {
+  if (!timeValue) return true;
+  const [hours, minutes] = timeValue.split(":").map(Number);
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return false;
+  return minutes % 15 === 0;
 };
 
 const showHome = () => {
@@ -113,6 +122,9 @@ const validateAvailability = () => {
   if (!availabilityDate.value || !startTime.value || !endTime.value) {
     return "Please choose a date and time range.";
   }
+  if (!isQuarterHour(startTime.value) || !isQuarterHour(endTime.value)) {
+    return "Times must be in 15-minute increments.";
+  }
   if (endTime.value <= startTime.value) {
     return "End time must be after start time.";
   }
@@ -161,6 +173,12 @@ const getFilteredQuery = (code) => {
   }
   if (filterEnd.value) {
     query = query.lte("date", filterEnd.value);
+  }
+  if (filterStartTime.value) {
+    query = query.gte("start_time", filterStartTime.value);
+  }
+  if (filterEndTime.value) {
+    query = query.lte("end_time", filterEndTime.value);
   }
 
   return query;
