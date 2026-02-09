@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Availability Tool</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1>Availability Tool</h1>
+        <p class="subtitle">Share a code, collect availability, and review later.</p>
+      </header>
+
+      <section id="route-home" class="card route">
+        <h2>Get started</h2>
+        <div class="stack">
+          <div class="panel">
+            <h3>Create a new calendar</h3>
+            <p>
+              Generate a code and share the participant link to collect availability.
+            </p>
+            <button id="create-calendar-btn" class="primary">Create calendar</button>
+            <div id="created-calendar" class="hidden">
+              <div class="code-row">
+                <span class="label">Calendar code</span>
+                <strong id="created-code"></strong>
+              </div>
+              <div class="links">
+                <a id="participant-link" href="#">Participant link</a>
+                <a id="organizer-link" href="#">Organizer view</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Join an existing calendar</h3>
+            <label class="field">
+              <span>Calendar code</span>
+              <input id="join-code" type="text" placeholder="ABC123" />
+            </label>
+            <div class="row">
+              <button id="join-calendar-btn" class="secondary">Join calendar</button>
+              <button id="view-calendar-btn" class="ghost">View availability</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="route-submit" class="card route hidden">
+        <div class="card-header">
+          <h2>Share availability</h2>
+          <button id="back-home-btn" class="ghost">Back</button>
+        </div>
+        <p class="muted">
+          Calendar code: <strong id="active-code"></strong>
+        </p>
+        <form id="availability-form" class="stack">
+          <label class="field">
+            <span>Name (optional)</span>
+            <input id="participant-name" type="text" placeholder="Your name" />
+          </label>
+          <label class="field">
+            <span>Date</span>
+            <input id="availability-date" type="date" required />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>Start time</span>
+              <input id="start-time" type="time" required />
+            </label>
+            <label class="field">
+              <span>End time</span>
+              <input id="end-time" type="time" required />
+            </label>
+          </div>
+          <button class="primary" type="submit">Submit availability</button>
+          <p id="submit-status" class="status"></p>
+        </form>
+      </section>
+
+      <section id="route-view" class="card route hidden">
+        <div class="card-header">
+          <h2>Availability overview</h2>
+          <button id="back-home-btn-2" class="ghost">Back</button>
+        </div>
+        <p class="muted">
+          Calendar code: <strong id="view-code"></strong>
+        </p>
+        <div class="row">
+          <label class="field">
+            <span>From</span>
+            <input id="filter-start" type="date" />
+          </label>
+          <label class="field">
+            <span>To</span>
+            <input id="filter-end" type="date" />
+          </label>
+          <button id="refresh-view" class="secondary">Refresh</button>
+        </div>
+        <div id="view-status" class="status"></div>
+        <div id="availability-list" class="stack"></div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
