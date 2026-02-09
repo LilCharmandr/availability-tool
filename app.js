@@ -30,6 +30,7 @@ const filterStart = document.getElementById("filter-start");
 const filterEnd = document.getElementById("filter-end");
 const filterStartTime = document.getElementById("filter-start-time");
 const filterEndTime = document.getElementById("filter-end-time");
+const applyConstraints = document.getElementById("apply-constraints");
 const refreshView = document.getElementById("refresh-view");
 const availabilityList = document.getElementById("availability-list");
 const viewStatus = document.getElementById("view-status");
@@ -85,6 +86,7 @@ const showSubmit = (code) => {
 const showView = (code) => {
   viewCode.textContent = code;
   setRouteVisibility("view");
+  loadOrganizerConstraints(code);
 };
 
 const updateCreatedLinks = (code) => {
@@ -184,6 +186,55 @@ const getFilteredQuery = (code) => {
   return query;
 };
 
+const constraintKey = (code) => `availability-constraints:${code}`;
+
+const loadOrganizerConstraints = (code) => {
+  const stored = localStorage.getItem(constraintKey(code));
+  if (!stored) return;
+  try {
+    const data = JSON.parse(stored);
+    filterStart.value = data.startDate || "";
+    filterEnd.value = data.endDate || "";
+    filterStartTime.value = data.startTime || "";
+    filterEndTime.value = data.endTime || "";
+    updateDateBounds();
+  } catch (error) {
+    console.warn("Failed to load constraints", error);
+  }
+};
+
+const saveOrganizerConstraints = (code) => {
+  const payload = {
+    startDate: filterStart.value || "",
+    endDate: filterEnd.value || "",
+    startTime: filterStartTime.value || "",
+    endTime: filterEndTime.value || ""
+  };
+  localStorage.setItem(constraintKey(code), JSON.stringify(payload));
+};
+
+const updateDateBounds = () => {
+  if (filterStart.value) {
+    filterEnd.min = filterStart.value;
+    if (filterEnd.value && filterEnd.value < filterStart.value) {
+      filterEnd.value = "";
+    }
+  } else {
+    filterEnd.min = "";
+  }
+};
+
+const coerceQuarterHour = (input) => {
+  if (!input.value) return;
+  if (isQuarterHour(input.value)) return;
+  const [hours, minutes] = input.value.split(":").map(Number);
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return;
+  const rounded = Math.round(minutes / 15) * 15;
+  const nextHours = rounded === 60 ? (hours + 1) % 24 : hours;
+  const nextMinutes = rounded === 60 ? 0 : rounded;
+  input.value = `${String(nextHours).padStart(2, "0")}:${String(nextMinutes).padStart(2, "0")}`;
+};
+
 const loadAvailability = async (code) => {
   viewStatus.textContent = "Loading...";
   availabilityList.innerHTML = "";
@@ -254,6 +305,26 @@ refreshView.addEventListener("click", () => {
   if (!code) return;
   loadAvailability(code);
 });
+
+applyConstraints.addEventListener("click", () => {
+  const code = viewCode.textContent;
+  if (!code) return;
+  const timeError =
+    (!isQuarterHour(filterStartTime.value) || !isQuarterHour(filterEndTime.value)) &&
+    "Constraint times must be in 15-minute increments.";
+  if (timeError) {
+    viewStatus.textContent = timeError;
+    return;
+  }
+  saveOrganizerConstraints(code);
+  loadAvailability(code);
+});
+
+filterStart.addEventListener("change", updateDateBounds);
+filterStartTime.addEventListener("change", () => coerceQuarterHour(filterStartTime));
+filterEndTime.addEventListener("change", () => coerceQuarterHour(filterEndTime));
+startTime.addEventListener("change", () => coerceQuarterHour(startTime));
+endTime.addEventListener("change", () => coerceQuarterHour(endTime));
 
 backButtons.forEach((button) => {
   button.addEventListener("click", () => {
